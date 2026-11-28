@@ -1,0 +1,6 @@
+C:/Users/1/Documents/Qoder/2026-11-23/56926254/extract_pdf.py:38: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  txt = txt.replace("\(","(").replace("\)",")").replace("\\\\","\\")
+C:/Users/1/Documents/Qoder/2026-11-23/56926254/extract_pdf.py:38: SyntaxWarning: "\)" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\)"? A raw string is also an option.
+  txt = txt.replace("\(","(").replace("\)",")").replace("\\\\","\\")
+size 69186
+decoded streams 0

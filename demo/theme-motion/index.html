@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1ece3">
+  <title>旧物重塑 · 画面与动效演示</title>
+  <link rel="icon" href="../../web/assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f1ece3;
+      --surface: #fffcf7;
+      --ink: #21382f;
+      --green: #2d604a;
+      --sage: #d8e5d8;
+      --board: #b88a59;
+      --clay: #b45a3e;
+      --line: #ded6c9;
+      --muted: #6b796f;
+      --ease: cubic-bezier(.2,.75,.25,1);
+      --quick: 160ms;
+      --move: 360ms;
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.55; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #a77053; outline-offset: 3px; }
+    .shell { max-width: 1340px; margin: auto; padding: 0 36px 64px; }
+    .topbar { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; font-family: "Songti SC", "SimSun", Georgia, serif; font-size: 21px; font-weight: 700; }
+    .brand img { width: 35px; height: 35px; }
+    .top-note { color: var(--muted); font-size: 13px; letter-spacing: .06em; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .86fr); align-items: end; gap: 44px; padding: 62px 0 48px; }
+    .kicker { margin: 0 0 15px; color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .18em; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2 { font-family: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif; font-weight: 600; }
+    h1 { margin-bottom: 22px; font-size: clamp(42px, 5vw, 76px); letter-spacing: -.045em; line-height: 1.13; }
+    h1 em { font-style: normal; color: var(--green); position: relative; white-space: nowrap; }
+    h1 em::after { content: ""; position: absolute; height: 7px; left: 2px; right: 0; bottom: -3px; border-radius: 5px; background: #d6b38d; opacity: .8; }
+    .hero-copy { max-width: 570px; color: var(--muted); font-size: 17px; }
+    .hero-side { border-left: 1px solid #cdbfae; padding: 9px 0 9px 23px; }
+    .hero-side strong { display: block; margin: 0 0 8px; color: var(--ink); font-size: 17px; }
+    .hero-side span { display: block; color: var(--muted); font-size: 14px; }
+    .demo { display: grid; min-width: 0; grid-template-columns: minmax(0, 1.5fr) minmax(315px, .7fr); border: 1px solid var(--line); border-radius: 19px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 55px -44px #4a392d80; }
+    .visual { min-width: 0; padding: 25px 28px 27px; background: linear-gradient(135deg, #fffdf9 0%, #f5eee3 100%); }
+    .visual-head, .controls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .13em; }
+    h2 { margin: 5px 0 0; font-size: 29px; line-height: 1.22; }
+    .mini-tag { color: var(--green); background: var(--sage); border-radius: 100px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+    .stage { position: relative; display: grid; place-items: center; height: 410px; margin-top: 19px; border: 1px solid #e5dac9; border-radius: 15px; overflow: hidden; background: #f0e7d8; }
+    .stage::before { content: ""; position: absolute; inset: -27px; background-image: linear-gradient(#c9bba630 1px, transparent 1px), linear-gradient(90deg, #c9bba630 1px, transparent 1px); background-size: 27px 27px; mask-image: linear-gradient(to bottom, transparent, #000 23%, #000 78%, transparent); animation: grid-drift 15s linear infinite; }
+    .stage::after { content: ""; position: absolute; width: 75%; height: 30px; bottom: 56px; border-radius: 50%; background: #8e735a30; filter: blur(13px); }
+    .stage-label { position: absolute; z-index: 3; left: 18px; top: 16px; color: var(--green); background: #fffcf7e8; border: 1px solid #e5dac9; border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+    .stage-tip { position: absolute; z-index: 3; bottom: 15px; left: 18px; color: #6f756b; font-size: 12px; }
+    .box-wrap { position: relative; z-index: 2; width: 69%; max-width: 480px; height: 205px; display: flex; align-items: center; justify-content: center; transform: perspective(700px) rotateX(19deg) rotateZ(-7deg); transition: transform var(--move) var(--ease); }
+    .box-wrap:hover { transform: perspective(700px) rotateX(14deg) rotateZ(-5deg); }
+    .box { position: relative; width: 330px; height: 185px; max-width: 100%; border: 14px solid #b58a5d; border-top-color: #d5af7c; border-right-color: #a8774c; background: #e5d0ad; box-shadow: 16px 18px 0 #8363433b, inset 0 0 0 2px #fff0cf70; transition: width var(--move) var(--ease), box-shadow var(--move) var(--ease); animation: crafted-breathe 5.8s var(--ease) infinite; }
+    .stage:hover .box { animation-play-state: paused; }
+    @keyframes grid-drift { from { background-position: 0 0, 0 0; } to { background-position: 27px 27px, 27px 27px; } }
+    @keyframes crafted-breathe { 0%, 100% { transform: translateY(0); box-shadow: 16px 18px 0 #8363433b, inset 0 0 0 2px #fff0cf70; } 50% { transform: translateY(-5px); box-shadow: 16px 23px 0 #836343344, inset 0 0 0 2px #fff0cf70; } }
+    .box::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(95deg, transparent 0 7px, #7e60350a 7px 8px); pointer-events: none; }
+    .divider { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -4.5px; background: linear-gradient(90deg, #ae7f51, #d1a572 54%, #9f7144); border-left: 1px solid #8f633b; border-right: 1px solid #86603c; box-shadow: 3px 0 5px #694a2d25; transition: left var(--move) var(--ease), opacity 180ms ease, transform var(--move) var(--ease); }
+    .divider.is-off { opacity: 0; transform: scaleY(.1); }
+    .dimension { position: absolute; z-index: 2; bottom: 31px; left: 50%; transform: translateX(-50%); color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dimension::before, .dimension::after { content: "—"; color: var(--board); padding: 0 8px; }
+    .controls { min-width: 0; padding: 25px 26px 26px; border-left: 1px solid var(--line); }
+    .controls-head h2 { font-size: 23px; }
+    .quiet-btn { border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; background: transparent; color: var(--ink); font-size: 13px; transition: background var(--quick), transform var(--quick); }
+    .quiet-btn:hover:not(:disabled) { background: #eee6d8; transform: translateY(-1px); }
+    .quiet-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .field { margin-top: 26px; }
+    .field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 14px; font-weight: 650; }
+    output { font-variant-numeric: tabular-nums; color: var(--green); }
+    input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
+    .range-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .segments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .segments button { min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: #f8f3ea; color: var(--ink); transition: background var(--quick), color var(--quick), transform var(--quick); }
+    .segments button:hover { transform: translateY(-1px); }
+    .segments button[aria-pressed="true"] { background: var(--green); color: #fff; border-color: var(--green); }
+    .linked { margin-top: 28px; padding-top: 19px; border-top: 1px solid var(--line); }
+    .linked h3 { margin: 0 0 12px; font-size: 14px; }
+    .linked-row { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; color: var(--muted); font-size: 14px; }
+    .linked-row strong { color: var(--ink); font-weight: 650; text-align: right; }
+    .flash { animation: flash 740ms ease-out; }
+    @keyframes flash { 0% { background: #d8e5d8; box-shadow: 0 0 0 6px #d8e5d8; } 100% { background: transparent; box-shadow: 0 0 0 0 transparent; } }
+    .steps { margin: 13px 0 0; padding-left: 19px; color: var(--muted); font-size: 14px; }
+    .steps li { padding: 2px 0; }
+    .steps b { color: var(--ink); font-weight: 650; }
+    .primary { display: inline-flex; justify-content: center; align-items: center; min-height: 45px; width: 100%; margin-top: 22px; border: 0; border-radius: 9px; background: var(--green); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 5px 10px #204b3620; transition: transform var(--quick) var(--ease), background var(--quick), box-shadow var(--quick); }
+    .primary:hover { background: #244d3c; transform: translateY(-2px); box-shadow: 0 9px 18px #204b3630; }
+    .primary:active { transform: translateY(0) scale(.985); }
+    .under { display: flex; justify-content: space-between; align-items: start; gap: 30px; padding: 30px 4px 0; }
+    .under p { max-width: 640px; margin: 0; color: var(--muted); font-size: 14px; }
+    .swatches { display: flex; gap: 6px; flex: none; }
+    .swatches span { width: 23px; height: 23px; border: 1px solid #00000018; border-radius: 50%; }
+    .motion-switch { display: inline-flex; align-items: center; gap: 7px; margin-top: 15px; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .motion-switch input { accent-color: var(--green); }
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    @media (max-width: 860px) { .shell { padding: 0 20px 44px; } .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 42px 0 32px; } .demo { grid-template-columns: minmax(0, 1fr); } .controls { border-left: 0; border-top: 1px solid var(--line); } .under { flex-wrap: wrap; } }
+    @media (max-width: 480px) { .shell { padding: 0 15px 36px; } .topbar { min-height: 66px; } .top-note { font-size: 11px; text-align: right; } .hero { padding: 27px 0 25px; gap: 0; } h1 { margin-bottom: 15px; font-size: 38px; } .hero-copy { font-size: 15px; } .hero-side { display: none; } .visual, .controls { padding: 20px 17px; } .visual-head { flex-wrap: wrap; } .mini-tag { margin-left: auto; } .stage { height: 285px; margin-top: 15px; } .box-wrap { width: 82%; transform: perspective(700px) rotateX(19deg) rotateZ(-7deg) scale(.9); } .box-wrap:hover { transform: perspective(700px) rotateX(14deg) rotateZ(-5deg) scale(.9); } .box { height: 160px; } .dimension { bottom: 19px; } .stage-tip { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top"><img src="../../web/assets/favicon.svg" alt="">旧物重塑</a>
+      <span class="top-note">画面与动效实验 · 本地演示</span>
+    </header>
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="kicker">旧物 · 重新设计 · 动手制作</p>
+          <h1 id="hero-title">让旧物，<br><em>有下一种形状。</em></h1>
+          <p class="hero-copy">一张旧纸盒，经过尺寸与结构调整，变成适合你桌面的收纳盒。下面的演示聚焦于修改时，画面、用料与步骤怎样一起回应。</p>
+        </div>
+        <div class="hero-side">
+          <strong>一份设计，处处同步。</strong>
+          <span>拖动参数，留意分隔片的位置、材料数量和制作文字。这里展示的是本地示例计算，不调用 AI。</span>
+        </div>
+      </section>
+      <section class="demo" aria-label="设计联动演示">
+        <div class="visual">
+          <div class="visual-head"><div><span class="eyebrow">DESIGN / 01</span><h2>纸盒分隔收纳</h2></div><span class="mini-tag">可交互设计稿</span></div>
+          <div class="stage">
+            <span class="stage-label">结构预览 · 尺寸同步</span>
+            <div class="box-wrap"><div class="box" id="box"><span class="divider" data-divider="0"></span><span class="divider" data-divider="1"></span><span class="divider" data-divider="2"></span><span class="divider" data-divider="3"></span></div></div>
+            <span class="dimension" id="dimension">内长 280 mm</span>
+            <span class="stage-tip">选不同格数，观察分隔片如何移动</span>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="controls-head"><div><span class="eyebrow">LIVE CHANGES</span><h2>调整这个设计</h2></div><button class="quiet-btn" id="undo" type="button" disabled>撤销</button></div>
+          <div class="field"><label class="field-label" for="length">纸盒内长 <output id="length-value">280 mm</output></label><input id="length" type="range" min="220" max="360" step="10" value="280"><div class="range-ends"><span>220 mm</span><span>360 mm</span></div></div>
+          <div class="field"><div class="field-label">分隔格数 <output id="cells-value">3 格</output></div><div class="segments" role="group" aria-label="分隔格数"><button type="button" data-cells="2">2</button><button type="button" data-cells="3" aria-pressed="true">3</button><button type="button" data-cells="4">4</button><button type="button" data-cells="5">5</button></div></div>
+          <div class="linked"><h3>设计关联结果</h3><div class="linked-row"><span>需要分隔片</span><strong id="pieces">2 片</strong></div><div class="linked-row"><span>每格净宽（约）</span><strong id="cell-width">91 mm</strong></div><div class="linked-row"><span>切槽位置</span><strong id="slots">93 / 187 mm</strong></div><ol class="steps"><li>量出盒内长 <b id="step-length">280 mm</b></li><li>裁出 <b id="step-pieces">2 片</b>分隔片并标记插槽</li><li>沿标记装入，检查每格宽度</li></ol></div>
+          <button class="primary" id="demo-change" type="button">演示一次设计修改</button>
+          <label class="motion-switch"><input id="reduce-motion" type="checkbox"> 减少动态效果</label>
+        </div>
+      </section>
+      <div class="under"><p>视觉方向：暖纸色作为安静的工作底板，深绿提示可操作内容，纸板色只用于材料本身。细节动画只说明变化；实际项目仍以原工作台为准。</p><div class="swatches" aria-label="演示配色"><span style="background:#f1ece3" title="暖纸"></span><span style="background:#fffcf7" title="卡片"></span><span style="background:#21382f" title="文字"></span><span style="background:#2d604a" title="品牌绿"></span><span style="background:#b88a59" title="纸板"></span><span style="background:#b45a3e" title="陶土"></span></div></div>
+    </main>
+  </div>
+  <script>
+    const state = { length: 280, cells: 3 };
+    const history = [];
+    const $ = (id) => document.getElementById(id);
+    const cellButtons = [...document.querySelectorAll('[data-cells]')];
+    const dividers = [...document.querySelectorAll('[data-divider]')];
+    function flash(...elements) {
+      for (const element of elements) { element.classList.remove('flash'); void element.offsetWidth; element.classList.add('flash'); }
+    }
+    function paint(changed = false) {
+      $('length').value = state.length;
+      $('length-value').textContent = `${state.length} mm`;
+      $('cells-value').textContent = `${state.cells} 格`;
+      $('box').style.width = `${Math.round(280 + (state.length - 220) * .48)}px`;
+      $('dimension').textContent = `内长 ${state.length} mm`;
+      const pieces = state.cells - 1;
+      const gap = Math.round((state.length - pieces * 3) / state.cells);
+      const positions = Array.from({ length: pieces }, (_, i) => Math.round(state.length * (i + 1) / state.cells));
+      $('pieces').textContent = `${pieces} 片`;
+      $('cell-width').textContent = `${gap} mm`;
+      $('slots').textContent = positions.map(String).join(' / ') + ' mm';
+      $('step-length').textContent = `${state.length} mm`;
+      $('step-pieces').textContent = `${pieces} 片`;
+      dividers.forEach((divider, i) => { divider.style.left = `${(i + 1) * 100 / state.cells}%`; divider.classList.toggle('is-off', i >= pieces); });
+      cellButtons.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.cells) === state.cells)));
+      $('undo').disabled = history.length === 0;
+      if (changed) flash($('pieces'), $('cell-width'), $('slots'), $('step-length'), $('step-pieces'));
+    }
+    function commit(patch) {
+      const next = { ...state, ...patch };
+      if (next.length === state.length && next.cells === state.cells) return;
+      history.push({ ...state });
+      Object.assign(state, next);
+      paint(true);
+    }
+    let sliderEditing = false;
+    $('length').addEventListener('input', (event) => {
+      if (!sliderEditing) { history.push({ ...state }); sliderEditing = true; }
+      state.length = Number(event.target.value);
+      paint(false);
+    });
+    $('length').addEventListener('change', () => {
+      sliderEditing = false;
+      flash($('pieces'), $('cell-width'), $('slots'), $('step-length'), $('step-pieces'));
+    });
+    cellButtons.forEach((button) => button.addEventListener('click', () => commit({ cells: Number(button.dataset.cells) })));
+    $('undo').addEventListener('click', () => { const previous = history.pop(); if (previous) { sliderEditing = false; Object.assign(state, previous); paint(true); } });
+    $('demo-change').addEventListener('click', () => commit({ length: state.length === 320 ? 280 : 320, cells: state.cells === 4 ? 3 : 4 }));
+    $('reduce-motion').addEventListener('change', (event) => document.body.classList.toggle('reduce-motion', event.target.checked));
+    paint();
+  </script>
+</body>
+</html>

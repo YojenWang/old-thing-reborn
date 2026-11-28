@@ -1,0 +1,23 @@
+{
+  "deepseek": {
+    "ok": true,
+    "ms": 1759,
+    "status": 200,
+    "model": "deepseek-flash",
+    "content": "{\"ok\":true,\"task\":\"sm\nsmoke\",\"value\":3}",
+    "parsed": null
+  },
+  "zhipu": {
+    "ok": true,
+    "ms": 4944,
+    "status": 200,
+    "model": "glm-4v-flash",
+    "content": "{\"category\":\"carton\",\"condition\":\"good\",\"openTop\":false,\"suggestedQuestions\":[\"这个纸箱里装了些什么？\"],\"note\":\"这是一个封闭的棕色纸箱。\"}",
+    "usage": {
+      "completion_tokens": 63,
+      "prompt_tokens": 1206,
+      "total_tokens": 1269
+    }
+  },
+  "totalMs": 6703
+}

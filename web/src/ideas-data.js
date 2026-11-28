@@ -1,0 +1,95 @@
+export const GOALS = [
+  { id: 'all', label: '全部' },
+  { id: 'storage', label: '桌面收纳' },
+  { id: 'plant', label: '种植' },
+  { id: 'fun', label: '趣味改造' },
+];
+
+export const MATERIAL_NAMES = {
+  carton: '旧纸盒',
+  bottle: '空塑料瓶',
+  can: '空易拉罐',
+  jar: '玻璃罐',
+  tube: '纸筒',
+  bag: '旧袋子',
+  wood: '木块木板',
+};
+
+export const IDEAS = [
+  {
+    id: 'carton-divider',
+    status: 'supported',
+    material: 'carton',
+    goal: 'storage',
+    title: '纸盒分隔收纳盒',
+    kicker: '模板 A · 精确制作',
+    desc: '不拆盒身，只在两条长边开槽，插入从盒盖裁下的分隔片。适合收文具、化妆品和零碎线材。',
+    needs: [],
+    confirmations: ['盒内长宽高', '纸板厚度', '盒盖是否完整'],
+    why: '',
+  },
+  {
+    id: 'carton-tray',
+    status: 'draft',
+    material: 'carton',
+    goal: 'storage',
+    title: '抽屉分格托盘',
+    kicker: 'AI 方案 · 3D 结构',
+    desc: '把纸盒裁成低矮托盘，按抽屉内尺寸组合，用来分隔袜子或餐具。',
+    needs: ['硬纸板'],
+    confirmations: ['抽屉内尺寸', '托盘组合方式'],
+    why: '可以先量抽屉内尺寸，再让 AI 方案台生成托盘组合、高度和底板；真实切割前按硬纸板厚度复核。',
+  },
+  {
+    id: 'bottle-planter',
+    status: 'draft',
+    material: 'bottle',
+    goal: 'plant',
+    title: '自吸水花盆',
+    kicker: 'AI 方案 · 3D 结构',
+    desc: '把塑料瓶横切，上半部分倒扣成种植杯，下半部分蓄水，用棉绳引水。',
+    needs: ['棉绳', '土壤', '植物'],
+    confirmations: ['瓶身直径', '切割高度'],
+    why: '可以让 AI 先搭出瓶身、种植杯和蓄水层的 3D 关系；土水接触与稳定性要在实物上确认。',
+  },
+  {
+    id: 'bottle-pen',
+    status: 'draft',
+    material: 'bottle',
+    goal: 'storage',
+    title: '桌面笔筒',
+    kicker: 'AI 方案 · 3D 结构',
+    desc: '沿瓶身中段切开，修平切口，保留瓶底作为笔筒。',
+    needs: ['砂纸'],
+    confirmations: ['瓶身高度', '切口高度'],
+    why: '曲面切口是重点：先量瓶身直径和高度，再让 AI 方案台生成瓶底、笔位和底座结构，切口用砂纸磨圆。',
+  },
+  {
+    id: 'tube-cable',
+    status: 'draft',
+    material: 'tube',
+    goal: 'fun',
+    title: '纸筒理线器',
+    kicker: 'AI 方案 · 3D 结构',
+    desc: '按线材直径在纸筒上开小槽，把充电线、耳机线绕在筒身。',
+    needs: ['美工刀'],
+    confirmations: ['纸筒内径', '线材直径'],
+    why: '先量纸筒内径和最粗线材，再让 AI 生成开槽位置与底座；切口边缘需要包边。',
+  },
+  {
+    id: 'carton-lamp',
+    status: 'draft',
+    material: 'carton',
+    goal: 'fun',
+    title: '纸盒小夜灯',
+    kicker: 'AI 方案 · 3D 结构',
+    desc: '在盒身刻出透光图案，放入低热量灯串，做成桌面小夜灯。',
+    needs: ['灯串', '硫酸纸'],
+    confirmations: ['灯串发热量', '开孔图案'],
+    why: '灯串属于用电部件，动手前要先确认低压和散热；更稳妥的做法是只做透光收纳盒，让 AI 方案台换成不用电的版本。',
+  },
+];
+
+export function ideaById(id) {
+  return IDEAS.find((idea) => idea.id === id) || null;
+}

@@ -1,0 +1,16 @@
+.env.local
+.secrets/
+__pycache__/
+*.pyc
+node_modules/
+tests/.edge-*/
+
+# 构建产物：与 web/ 逐字节相同，由 web/ 生成，不入库
+dist/
+
+# 测试截图：只保留最终效果图，其余为调试过程图
+tests/shots/*
+!tests/shots/ui-round1-after/
+tests/shots/ui-round1-after/*
+!tests/shots/ui-round1-after/home-1440-final.png
+!tests/shots/ui-round1-after/home-390-final.png
