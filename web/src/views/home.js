@@ -166,17 +166,18 @@ export function renderHome(ctx) {
           <strong>自吸水花盆 <i>+</i> 桌面笔筒</strong>
         </div>
         <div class="hero-actions">
-          <button class="btn btn-primary btn-large demo-action" type="button" data-action="sample">
-            <span class="demo-action-copy"><span class="demo-flag">示例照片 · 在线识别</span><span>从一只旧饮料瓶开始</span></span>
-            ${icon('arrow', 19)}
+          <button class="btn btn-primary btn-large photo-action" type="button" data-action="photo">
+            ${icon('camera', 18)} 上传我的旧物照片
           </button>
-          <button class="btn btn-outline" type="button" data-action="photo">
-            ${icon('camera', 17)} 拍我的旧物
+          <button class="btn btn-outline demo-action" type="button" data-action="sample" aria-label="查看示例演示：饮料瓶">
+            <span class="demo-flag">示例演示 · 饮料瓶</span>
+            ${icon('arrow', 18)}
           </button>
           <button class="btn-link" type="button" data-action="text">
             ${icon('chat', 16)} 一句话描述
           </button>
         </div>
+        <p class="hero-upload-note">${icon('check', 14)} 识别结果可手动修正，自己的旧物也能从这里开始</p>
         <button class="story-bridge" type="button" data-story-start aria-label="点击或向下滑动查看从材料到制作的过程">
           <span class="story-bridge-copy">
             <small>点击或向下滑动</small>

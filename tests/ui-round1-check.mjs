@@ -173,6 +173,23 @@ try {
       overflow: document.documentElement.scrollWidth - innerWidth,
       title: document.querySelector('.hero-copy h1')?.innerText.replace(/\\s+/g, ''),
       primaryAction: document.querySelector('.hero-actions .btn-primary')?.dataset.action,
+      actionOrder: [...document.querySelectorAll('.hero-actions [data-action]')].slice(0, 2).map(el => el.dataset.action),
+      demoVisible: (() => {
+        const demo = document.querySelector('.hero-actions [data-action="sample"]');
+        if (!demo) return false;
+        const box = demo.getBoundingClientRect();
+        return box.top < innerHeight && box.bottom > 0;
+      })(),
+      equalEmphasis: (() => {
+        const photo = document.querySelector('.hero-actions [data-action="photo"]');
+        const demo = document.querySelector('.hero-actions [data-action="sample"]');
+        if (!photo || !demo) return false;
+        const photoStyle = getComputedStyle(photo);
+        const demoStyle = getComputedStyle(demo);
+        const visualKeys = ['backgroundColor', 'color', 'borderColor', 'boxShadow', 'fontSize', 'fontWeight'];
+        return visualKeys.every(key => photoStyle[key] === demoStyle[key])
+          && Math.abs(photo.getBoundingClientRect().height - demo.getBoundingClientRect().height) < 1;
+      })(),
       storyVisible: !!story && story.top < innerHeight && story.bottom > 0,
       primaryVisible: !!primary && primary.top < innerHeight && primary.bottom > 0,
       canvasVisible: !!canvas && canvas.getBoundingClientRect().top < innerHeight,
@@ -458,7 +475,7 @@ try {
     await viewport(390,844);
     await evaluate(`window.scrollTo({top:0,behavior:'instant'})`);
     await delay(800);
-    checks['studio-mobile'] = await evaluate(`({overflow:document.documentElement.scrollWidth-innerWidth,primaryVisible:document.querySelector('[data-action="sample"]').getBoundingClientRect().bottom<innerHeight,minTouch:Math.min(...[...document.querySelectorAll('[data-stage]')].map(el=>el.getBoundingClientRect().height))})`);
+    checks['studio-mobile'] = await evaluate(`({overflow:document.documentElement.scrollWidth-innerWidth,primaryVisible:document.querySelector('[data-action="photo"]').getBoundingClientRect().bottom<innerHeight,minTouch:Math.min(...[...document.querySelectorAll('[data-stage]')].map(el=>el.getBoundingClientRect().height))})`);
     await screenshot('studio-mobile');
     await evaluate(`(() => {const chapter=document.querySelector('[data-story-scene="structure"]');window.scrollTo({top:window.scrollY+chapter.getBoundingClientRect().top-innerHeight*.78+30,behavior:'instant'});})()`);
     await delay(1000);
@@ -744,7 +761,10 @@ for (const [name, value] of Object.entries(checks)) {
   if (value.minFont !== undefined && value.minFont < 12) failures.push(`${name} text renders at ${value.minFont}px`);
 }
 if (!process.env.MOTION_ONLY && !process.env.LIVE_EDIT_ONLY && !process.env.HOME_STUDIO_ONLY) {
-if (checks['home-1440']?.primaryAction !== 'sample') failures.push('home primary action changed');
+if (checks['home-1440']?.primaryAction !== 'photo') failures.push('home primary action changed');
+if (checks['home-1440']?.actionOrder?.join(',') !== 'photo,sample') failures.push('home upload and demo action order changed');
+if (!checks['home-1440']?.demoVisible) failures.push('home demo action is not visible');
+if (!checks['home-1440']?.equalEmphasis) failures.push('home upload and demo actions do not have equal emphasis');
 if (!checks['home-1440']?.storyVisible) failures.push('home transformation story is not visible');
 if (!checks['home-1440']?.canvasVisible || !checks['home-1440']?.canvasPainted) {
   failures.push('hero 3D canvas is not visible or not painted');
@@ -775,6 +795,7 @@ if (!checks['materials-1440']?.uploadVisible) failures.push('materials upload en
 if (!checks['materials-1440']?.guideVisible) failures.push('materials model guide is not visible');
 if (checks['materials-390']?.smallestControlHeight < 40) failures.push('mobile control is shorter than 40px');
 if (checks['home-390']?.switchHeight < 40) failures.push('hero stage switch is shorter than 40px on mobile');
+if (checks['home-390']?.primaryHeight !== checks['home-390']?.secondaryHeight) failures.push('home upload and demo actions have unequal mobile heights');
 if (!checks['structure-edit']?.cellsUpdated || !checks['structure-edit']?.undoRestored) failures.push('structure edit or undo did not update real parameters');
 }
 if (checks.consoleErrors?.length) failures.push(`browser console errors: ${checks.consoleErrors.join(' | ')}`);
